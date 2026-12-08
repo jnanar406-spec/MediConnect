@@ -1,133 +1,243 @@
-
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-export default function Expiry() {
-    const [medicines, setMedicines] = useState([]);
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
-    useEffect(() => {
-        const saved = JSON.parse(
-            localStorage.getItem("medicines") || "[]"
-        );
-        setMedicines(saved);
-    }, []);
+async function fetchBatches() {
+  const response = await fetch(`${API_URL}/api/batches`);
+  const data = await response.json();
 
-    function getStatus(date) {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
+  if (!response.ok) {
+    throw new Error(data.message || data.error || "Unable to load batches");
+  }
 
-        const expiry = new Date(date);
-        const days = Math.ceil(
-            (expiry - today) / (1000 * 60 * 60 * 24)
-        );
+  return data;
+}
 
-        if (days < 0)
-            return { text: "Expired", color: "#dc2626" };
+function getExpiryStatus(expiryDate) {
+  if (!expiryDate) return "Unknown";
 
-        if (days <= 90)
-            return { text: "Near Expiry", color: "#ea580c" };
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
 
-        return { text: "Safe", color: "#16845b" };
+  const expiry = new Date(`${expiryDate}T00:00:00`);
+  const daysLeft = Math.ceil(
+    (expiry.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+  );
+
+  if (daysLeft < 0) return "Expired";
+  if (daysLeft <= 30) return "Expiring Soon";
+  return "Safe";
+}
+
+function getDaysLeft(expiryDate) {
+  if (!expiryDate) return null;
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const expiry = new Date(`${expiryDate}T00:00:00`);
+
+  return Math.ceil(
+    (expiry.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+  );
+}
+
+export default function ExpiryPage() {
+  const [batches, setBatches] = useState([]);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  async function loadBatches() {
+    setLoading(true);
+    setError("");
+
+    try {
+      const data = await fetchBatches();
+      setBatches(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
+  }
 
-    const sortedMedicines = [...medicines].sort(
-        (a, b) => new Date(a.expiry) - new Date(b.expiry)
-    );
+  useEffect(() => {
+    loadBatches();
+  }, []);
 
-    return (
-        <div className="dashboard">
+  const expiredCount = batches.filter(
+    (batch) => getExpiryStatus(batch.expiry_date) === "Expired"
+  ).length;
 
-            <div className="navbar">
-                <h2>💊 MediConnect</h2>
-            </div>
+  const expiringCount = batches.filter(
+    (batch) => getExpiryStatus(batch.expiry_date) === "Expiring Soon"
+  ).length;
 
-            <div className="heading-row">
-                <a href="/home" className="back-btn">
-                    ← Back to Home
-                </a>
-                <h1>Stock Expiry Management</h1>
-            </div>
+  const safeCount = batches.filter(
+    (batch) => getExpiryStatus(batch.expiry_date) === "Safe"
+  ).length;
 
-            <p>
-                Monitor medicine expiry dates and prioritise
-                medicines that expire first.
-            </p>
+  const filteredBatches = useMemo(() => {
+    return batches
+      .filter((batch) => {
+        const searchText = search.toLowerCase();
 
-            <div className="dashboard-cards">
-                <div className="dash-card">
-                    <h3>Total Medicines</h3>
-                    <h2>{medicines.length}</h2>
-                </div>
+        const matchesSearch =
+          (batch.medicine_name || "").toLowerCase().includes(searchText) ||
+          (batch.batch_number || "").toLowerCase().includes(searchText) ||
+          (batch.pharmacy_name || "").toLowerCase().includes(searchText);
 
-                <div className="dash-card">
-                    <h3>Expired</h3>
-                    <h2 style={{ color: "#dc2626" }}>
-                        {medicines.filter(m => getStatus(m.expiry).text === "Expired").length}
-                    </h2>
-                </div>
+        const status = getExpiryStatus(batch.expiry_date);
 
-                <div className="dash-card">
-                    <h3>Near Expiry</h3>
-                    <h2 style={{ color: "#ea580c" }}>
-                        {medicines.filter(m => getStatus(m.expiry).text === "Near Expiry").length}
-                    </h2>
-                </div>
+        const matchesStatus =
+          statusFilter === "all" ||
+          status.toLowerCase().replaceAll(" ", "-") === statusFilter;
 
-                <div className="dash-card">
-                    <h3>Safe</h3>
-                    <h2>
-                        {medicines.filter(m => getStatus(m.expiry).text === "Safe").length}
-                    </h2>
-                </div>
-            </div>
+        return matchesSearch && matchesStatus;
+      })
+      .sort((a, b) => {
+        if (!a.expiry_date) return 1;
+        if (!b.expiry_date) return -1;
+        return a.expiry_date.localeCompare(b.expiry_date);
+      });
+  }, [batches, search, statusFilter]);
 
-            <h2 className="section-heading">
-                Medicine Expiry Details
-            </h2>
-
-            <p>
-                Medicines are arranged by earliest expiry date
-                (First Expiry, First Out).
-            </p>
-
-            <table className="inventory-table">
-                <thead>
-                    <tr>
-                        <th>Medicine Name</th>
-                        <th>Batch Number</th>
-                        <th>Quantity</th>
-                        <th>Expiry Date</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    {sortedMedicines.map((medicine, index) => (
-                        <tr key={index}>
-                            <td>{medicine.name}</td>
-                            <td>{medicine.batch}</td>
-                            <td>{medicine.quantity}</td>
-                            <td>{medicine.expiry}</td>
-                            <td>
-                                <strong style={{
-                                    color: getStatus(medicine.expiry).color
-                                }}>
-                                    {getStatus(medicine.expiry).text}
-                                </strong>
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-
-            {medicines.length === 0 && (
-                <p style={{ marginTop: "20px" }}>
-                    No medicines added yet. Scan medicines using
-                    the OCR Scanner to see them here.
-                </p>
-            )}
-
+  return (
+    <main className="expiry-page">
+      <div className="expiry-heading">
+        <div>
+          <p className="expiry-eyebrow">MEDICONNECT / INVENTORY</p>
+          <h1>Expiry Management</h1>
+          <p className="expiry-subtitle">
+            Monitor medicine batches and identify products approaching expiry.
+          </p>
         </div>
-    );
+
+        <button
+          className="expiry-refresh-button"
+          onClick={loadBatches}
+          disabled={loading}
+        >
+          Refresh
+        </button>
+      </div>
+
+      {error && <div className="expiry-error">{error}</div>}
+
+      <section className="expiry-stats">
+        <div className="expiry-stat-card">
+          <span>Total Batches</span>
+          <strong>{batches.length}</strong>
+        </div>
+
+        <div className="expiry-stat-card">
+          <span>Expired</span>
+          <strong>{expiredCount}</strong>
+        </div>
+
+        <div className="expiry-stat-card">
+          <span>Expiring Soon</span>
+          <strong>{expiringCount}</strong>
+        </div>
+
+        <div className="expiry-stat-card">
+          <span>Safe</span>
+          <strong>{safeCount}</strong>
+        </div>
+      </section>
+
+      <section className="expiry-table-card">
+        <div className="expiry-table-heading">
+          <div>
+            <h2>Batch Expiry Details</h2>
+            <p>
+              Batches are arranged by earliest expiry date first, supporting
+              First Expiry, First Out (FEFO).
+            </p>
+          </div>
+        </div>
+
+        <div className="expiry-filters">
+          <input
+            type="search"
+            placeholder="Search medicine, batch or pharmacy..."
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+
+          <select
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value)}
+          >
+            <option value="all">All Statuses</option>
+            <option value="expired">Expired</option>
+            <option value="expiring-soon">Expiring Soon</option>
+            <option value="safe">Safe</option>
+          </select>
+        </div>
+
+        {loading ? (
+          <p className="expiry-empty">Loading expiry details...</p>
+        ) : filteredBatches.length === 0 ? (
+          <p className="expiry-empty">No matching batches found.</p>
+        ) : (
+          <div className="expiry-table-wrapper">
+            <table className="expiry-table">
+              <thead>
+                <tr>
+                  <th>Medicine</th>
+                  <th>Batch Number</th>
+                  <th>Pharmacy</th>
+                  <th>Quantity</th>
+                  <th>Expiry Date</th>
+                  <th>Days Left</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {filteredBatches.map((batch) => {
+                  const status = getExpiryStatus(batch.expiry_date);
+                  const daysLeft = getDaysLeft(batch.expiry_date);
+
+                  return (
+                    <tr key={batch.batch_id}>
+                      <td className="expiry-medicine-name">
+                        {batch.medicine_name}
+                      </td>
+                      <td>{batch.batch_number}</td>
+                      <td>{batch.pharmacy_name}</td>
+                      <td>{batch.quantity}</td>
+                      <td>{batch.expiry_date || "—"}</td>
+                      <td>
+                        {daysLeft === null
+                          ? "—"
+                          : daysLeft < 0
+                            ? `${Math.abs(daysLeft)} days ago`
+                            : `${daysLeft} days`}
+                      </td>
+                      <td>
+                        <span
+                          className={`expiry-status expiry-status-${status
+                            .toLowerCase()
+                            .replaceAll(" ", "-")}`}
+                        >
+                          {status}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </main>
+  );
 }
