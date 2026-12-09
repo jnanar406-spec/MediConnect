@@ -13,6 +13,7 @@ const availabilityRoutes = require("./routes/availabilityRoutes");
 const transferRoutes = require("./routes/transferRoutes");
 const salesRoutes = require("./routes/salesRoutes");
 const alertRoutes = require("./routes/alertRoutes");
+const demandRoutes = require("./routes/demandRoutes");
 
 const app = express();
 
@@ -43,6 +44,7 @@ app.use("/api/availability", availabilityRoutes);
 app.use("/api/transfers", transferRoutes);
 app.use("/api/sales", salesRoutes);
 app.use("/api/alerts", alertRoutes);
+app.use("/api/demand", demandRoutes);
 
 const PORT = process.env.PORT || 5000;
 
