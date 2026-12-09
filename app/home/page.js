@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -81,7 +82,7 @@ export default function HomePage() {
       const [medicineData, batchData, alertData] = await Promise.all([
         fetchData(`${API_URL}/api/medicines`),
         fetchData(`${API_URL}/api/batches`),
-        fetchData(`${API_URL}/api/alerts/low-stock`),
+        fetchData(`${API_URL}/api/alerts/low-stock?threshold=25`),
       ]);
 
       setMedicines(medicineData);
