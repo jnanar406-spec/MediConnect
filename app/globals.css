@@ -1794,3 +1794,354 @@ select:focus-visible {
     font-size: 13px;
   }
 }
+/* Demand Prediction Enhancements */
+
+.demand-notice {
+  padding: 15px 18px;
+  margin-bottom: 23px;
+  background: #eef7f1;
+  border: 1px solid #cfe6d7;
+  border-left: 4px solid var(--primary);
+  border-radius: 9px;
+}
+
+.demand-notice strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--primary-dark);
+  font-size: 14px;
+}
+
+.demand-notice p {
+  font-size: 13px;
+}
+
+.demand-prediction-form {
+  padding: 20px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.demand-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.demand-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.demand-form-group label {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.demand-form-group input {
+  width: 100%;
+  padding: 11px 13px;
+  color: var(--text);
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  outline-color: var(--primary);
+}
+
+.demand-form-group input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(22, 132, 91, 0.1);
+}
+
+.demand-form-group small {
+  color: var(--text-soft);
+  font-size: 12px;
+}
+
+.demand-primary-button {
+  padding: 11px 18px;
+  color: white;
+  background: var(--primary);
+  border: 1px solid var(--primary);
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.demand-primary-button:hover {
+  background: var(--primary-dark);
+}
+
+.demand-primary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.demand-error {
+  padding: 12px 15px;
+  margin-top: 16px;
+  color: var(--danger);
+  background: #fff0f0;
+  border: 1px solid #f3d1d1;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.demand-loading {
+  margin-top: 16px;
+  color: var(--primary-dark);
+  font-size: 13px;
+}
+
+.demand-result-card {
+  padding: 22px;
+  margin-top: 22px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+
+.demand-result-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.demand-result-heading h3 {
+  margin-top: 5px;
+  font-size: 20px;
+}
+
+.demand-result-status {
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.demand-result-positive {
+  color: #187446;
+  background: #e4f5eb;
+}
+
+.demand-result-negative {
+  color: #9a5a16;
+  background: #fff3df;
+}
+
+.demand-results-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.demand-result-item,
+.demand-model-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 17px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.demand-result-item span,
+.demand-model-stat span {
+  color: var(--text-soft);
+  font-size: 12px;
+}
+
+.demand-result-item strong {
+  color: var(--primary-dark);
+  font-size: 21px;
+  overflow-wrap: anywhere;
+}
+
+.demand-result-reference {
+  margin-top: 16px;
+  font-size: 13px;
+}
+
+.demand-result-reference strong {
+  color: var(--text);
+}
+
+.demand-model-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.demand-model-stat strong {
+  color: var(--primary-dark);
+  font-size: 20px;
+}
+
+.demand-footnote {
+  margin-top: 14px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 700px) {
+  .demand-results-grid,
+  .demand-model-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .demand-result-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 520px) {
+  .demand-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .demand-prediction-form,
+  .demand-result-card {
+    padding: 16px;
+  }
+
+  .demand-primary-button {
+    width: 100%;
+  }
+
+  .demand-result-item strong,
+  .demand-model-stat strong {
+    font-size: 18px;
+  }
+}
+/* MediConnect - Final UI Polish */
+
+.home-stat-card,
+.inventory-stat-card,
+.expiry-stat-card,
+.home-alert-card,
+.home-module-card,
+.inventory-form-card,
+.inventory-table-card,
+.inventory-add-medicine,
+.expiry-table-card,
+.network-section,
+.demand-section,
+.ocr-upload-section,
+.ocr-info-section,
+.settings-section,
+.about-features {
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.home-stat-card:hover,
+.inventory-stat-card:hover,
+.expiry-stat-card:hover,
+.home-alert-card:hover {
+  border-color: #c4dfce;
+  box-shadow: 0 6px 20px rgba(30, 70, 48, 0.09);
+}
+
+.home-module-card:hover,
+.about-feature-card:hover,
+.demand-input-card:hover {
+  border-color: #a9d5bb;
+}
+
+.inventory-table tbody tr:nth-child(even),
+.expiry-table tbody tr:nth-child(even),
+.network-table tbody tr:nth-child(even) {
+  background: #fbfdfb;
+}
+
+.inventory-table tbody tr:hover,
+.expiry-table tbody tr:hover,
+.network-table tbody tr:hover {
+  background: #eff8f2;
+}
+
+.inventory-table-wrapper,
+.expiry-table-wrapper,
+.network-table-wrapper {
+  border-radius: 8px;
+}
+
+.expiry-error {
+  padding: 12px 15px;
+  margin-bottom: 18px;
+  color: var(--danger);
+  background: #fff0f0;
+  border: 1px solid #f3d1d1;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.inventory-form-grid input:focus,
+.inventory-form-grid select:focus,
+.network-transfer-form input:focus,
+.network-transfer-form select:focus,
+.network-search-form input:focus,
+.network-search-form select:focus,
+.inventory-filters input:focus,
+.inventory-filters select:focus,
+.expiry-filters input:focus,
+.expiry-filters select:focus,
+.settings-form-group select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(22, 132, 91, 0.1);
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 520px) {
+  .network-transfer-form {
+    grid-template-columns: 1fr;
+  }
+
+  .network-section,
+  .inventory-form-card,
+  .inventory-table-card,
+  .expiry-table-card {
+    padding: 16px;
+  }
+
+  .home-alert-item {
+    align-items: flex-start;
+  }
+
+  .home-alert-quantity {
+    font-size: 12px;
+  }
+
+  .settings-info-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+  }
+}
+@media (max-width: 520px) {
+  .network-transfer-form {
+    grid-template-columns: 1fr;
+  }
+
+  .network-transfer-form button {
+    width: 100%;
+  }
+
+  .network-search-form button {
+    width: 100%;
+  }
+}
