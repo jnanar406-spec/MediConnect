@@ -1,0 +1,12 @@
+feature,importance
+rolling_mean_14,0.43177417
+medicine_id,0.39714196
+rolling_mean_7,0.05598591
+branch_id,0.022340216
+day_of_week,0.016344706
+lag_1,0.015368896
+lag_14,0.0131670935
+lag_7,0.012678025
+day_of_month,0.012159067
+month,0.012139528
+is_weekend,0.010900429

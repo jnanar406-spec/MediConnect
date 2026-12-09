@@ -1,0 +1,9 @@
+{
+    "classification_accuracy": 80.09186813186813,
+    "overall_accuracy_within_1_unit": 81.38197802197801,
+    "positive_demand_accuracy_within_1_unit": 52.051705087259904,
+    "MAE": 0.6818021978021978,
+    "RMSE": 1.4906300754976138,
+    "R2": 0.48580901623573347,
+    "threshold": 0.5
+}
